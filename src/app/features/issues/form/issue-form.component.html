@@ -1,0 +1,190 @@
+<div class="issue-form-container">
+  <div class="form-header">
+    <button
+      (click)="goBack()"
+      class="btn btn-secondary back-btn"
+      aria-label="Go back"
+    >
+      ← Back
+    </button>
+    <h1>{{ isEditing() ? 'Edit Issue' : 'Create New Issue' }}</h1>
+  </div>
+
+  <!-- Error Display -->
+  @if (store.error()) {
+    <div class="error-message" aria-live="polite">
+      {{ store.error() }}
+      <button (click)="store.clearError()" class="error-close">×</button>
+    </div>
+  }
+
+  <!-- Success Message -->
+  @if (successMessage()) {
+    <div class="success-message" aria-live="polite">
+      {{ successMessage() }}
+    </div>
+  }
+
+  <form
+    [formGroup]="issueForm"
+    (ngSubmit)="onSubmit()"
+    class="issue-form"
+    [class.loading]="store.loading()"
+  >
+    <div class="form-group">
+      <label for="title" class="form-label">Title *</label>
+      <input
+        type="text"
+        id="title"
+        formControlName="title"
+        class="form-input"
+        [class.error]="titleError()"
+        placeholder="Enter issue title"
+        aria-describedby="title-error"
+        [disabled]="store.loading()"
+      />
+      @if (titleError()) {
+        <div id="title-error" class="error-text">
+          Title is required
+        </div>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="description" class="form-label">Description *</label>
+      <textarea
+        id="description"
+        formControlName="description"
+        rows="4"
+        class="form-textarea"
+        [class.error]="descriptionError()"
+        placeholder="Describe the issue in detail"
+        aria-describedby="description-error"
+        [disabled]="store.loading()"
+      ></textarea>
+      @if (descriptionError()) {
+        <div id="description-error" class="error-text">
+          Description is required
+        </div>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="status" class="form-label">Status *</label>
+        <select
+          id="status"
+          formControlName="status"
+          class="form-select"
+          [class.error]="statusError()"
+          aria-describedby="status-error"
+          [disabled]="store.loading()"
+        >
+          <option value="">Select status</option>
+          <option value="todo">Todo</option>
+          <option value="in_progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+        @if (statusError()) {
+          <div id="status-error" class="error-text">
+            Status is required
+          </div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="priority" class="form-label">Priority *</label>
+        <select
+          id="priority"
+          formControlName="priority"
+          class="form-select"
+          [class.error]="priorityError()"
+          aria-describedby="priority-error"
+          [disabled]="store.loading()"
+        >
+          <option value="">Select priority</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+        @if (priorityError()) {
+          <div id="priority-error" class="error-text">
+            Priority is required
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="assignee" class="form-label">Assignee *</label>
+      <input
+        type="text"
+        id="assignee"
+        formControlName="assignee"
+        class="form-input"
+        [class.error]="assigneeError()"
+        placeholder="Enter assignee name"
+        aria-describedby="assignee-error"
+        [disabled]="store.loading()"
+      />
+      @if (assigneeError()) {
+        <div id="assignee-error" class="error-text">
+          Assignee is required
+        </div>
+      }
+    </div>
+
+    <!-- Issue Preview -->
+    @if (showPreview()) {
+      <div class="issue-preview">
+        <h3>Preview</h3>
+        <div class="preview-card">
+          <div class="preview-header">
+            <h4>{{ getFormData().title || 'Issue Title' }}</h4>
+            <div class="preview-meta">
+              <app-status-chip [status]="getFormData().status || 'todo'"></app-status-chip>
+              <app-priority-badge [priority]="getFormData().priority || 'medium'"></app-priority-badge>
+            </div>
+          </div>
+          <p class="preview-description">{{ getFormData().description || 'Issue description will appear here...' }}</p>
+          <div class="preview-footer">
+            <span class="preview-assignee">👤 {{ getFormData().assignee || 'Assignee' }}</span>
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="form-actions">
+      <button
+        type="button"
+        (click)="togglePreview()"
+        class="btn btn-secondary"
+        [disabled]="store.loading()"
+      >
+        {{ showPreview() ? 'Hide Preview' : 'Show Preview' }}
+      </button>
+
+      <div class="action-buttons">
+        <button
+          type="button"
+          (click)="goBack()"
+          class="btn btn-secondary"
+          [disabled]="store.loading()"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="store.loading() || !isFormValid"
+        >
+          @if (!store.loading()) {
+            <span>{{ isEditing() ? 'Update Issue' : 'Create Issue' }}</span>
+          } @else {
+            <span>Saving...</span>
+          }
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

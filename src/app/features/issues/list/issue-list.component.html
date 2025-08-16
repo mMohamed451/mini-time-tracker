@@ -1,0 +1,218 @@
+<div class="issue-list-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>Issue Tracker</h1>
+    <button
+      class="btn btn-primary"
+      (click)="createNewIssue()"
+      [disabled]="store.loading()"
+    >
+      + New Issue
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <form [formGroup]="filterForm" class="filter-form">
+      <div class="search-container">
+        <input
+          type="text"
+          placeholder="Search issues..."
+          formControlName="searchQuery"
+          class="search-input"
+          aria-label="Search issues"
+        />
+        @if (filterForm.get('searchQuery')?.value) {
+          <button
+            (click)="clearSearch()"
+            class="clear-btn"
+            aria-label="Clear search"
+          >
+            ×
+          </button>
+        }
+      </div>
+
+      <div class="filter-controls">
+        <select
+          formControlName="statusFilter"
+          class="filter-select"
+          aria-label="Filter by status"
+        >
+          <option value="">All Statuses</option>
+          <option value="todo">Todo</option>
+          <option value="in_progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+
+        <select
+          formControlName="priorityFilter"
+          class="filter-select"
+          aria-label="Filter by priority"
+        >
+          <option value="">All Priorities</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+
+        <input
+          type="text"
+          placeholder="Filter by assignee..."
+          formControlName="assigneeFilter"
+          class="filter-input"
+          aria-label="Filter by assignee"
+        />
+
+        <button
+          type="button"
+          (click)="clearFilters()"
+          class="btn btn-secondary"
+          [disabled]="!hasActiveFilters"
+        >
+          Clear Filters
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats">
+    <div class="stat-item">
+      <span class="stat-number">{{ store.stats().total }}</span>
+      <span class="stat-label">Total</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">{{ store.stats().todo }}</span>
+      <span class="stat-label">Todo</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">{{ store.stats().inProgress }}</span>
+      <span class="stat-label">In Progress</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">{{ store.stats().done }}</span>
+      <span class="stat-label">Done</span>
+    </div>
+  </div>
+
+  <!-- Error Display -->
+  @if (store.error()) {
+    <div class="error-message" aria-live="polite">
+      {{ store.error() }}
+      <button (click)="store.clearError()" class="error-close">×</button>
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (store.loading()) {
+    <div class="loading">
+      Loading issues...
+    </div>
+  }
+
+  <!-- Issues Grid/Table -->
+  @if (!store.loading() && store.filteredIssues().length > 0) {
+    <div class="issues-container">
+      <!-- Mobile Layout (Stacked Cards) -->
+      <div class="issues-mobile">
+        @for (issue of store.filteredIssues(); track issue.id) {
+          <div
+            class="issue-card"
+            (click)="viewIssue(issue)"
+            tabindex="0"
+            role="button"
+            (keydown.enter)="viewIssue(issue)"
+            (keydown.space)="viewIssue(issue)"
+          >
+            <div class="card-header">
+              <h3 class="issue-title">{{ issue.title }}</h3>
+              <div class="issue-meta">
+                <app-status-chip [status]="issue.status"></app-status-chip>
+                <app-priority-badge [priority]="issue.priority"></app-priority-badge>
+              </div>
+            </div>
+            <p class="issue-description">{{ issue.description | slice:0:100 }}{{ issue.description.length > 100 ? '...' : '' }}</p>
+            <div class="card-footer">
+              <span class="assignee">👤 {{ issue.assignee }}</span>
+              <span class="date">{{ issue.updatedAt | date:'short' }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Tablet Layout (Two Columns) -->
+      <div class="issues-tablet">
+        @for (issue of store.filteredIssues(); track issue.id) {
+          <div
+            class="issue-card"
+            (click)="viewIssue(issue)"
+            tabindex="0"
+            role="button"
+            (keydown.enter)="viewIssue(issue)"
+            (keydown.space)="viewIssue(issue)"
+          >
+            <div class="card-header">
+              <h3 class="issue-title">{{ issue.title }}</h3>
+              <div class="issue-meta">
+                <app-status-chip [status]="issue.status"></app-status-chip>
+                <app-priority-badge [priority]="issue.priority"></app-priority-badge>
+              </div>
+            </div>
+            <p class="issue-description">{{ issue.description | slice:0:150 }}{{ issue.description.length > 150 ? '...' : '' }}</p>
+            <div class="card-footer">
+              <span class="assignee">👤 {{ issue.assignee }}</span>
+              <span class="date">{{ issue.updatedAt | date:'short' }}</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Desktop Layout (Table) -->
+      <div class="issues-desktop">
+        <table class="issues-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Assignee</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (issue of store.filteredIssues(); track issue.id) {
+              <tr
+                (click)="viewIssue(issue)"
+                class="issue-row"
+                tabindex="0"
+                role="button"
+                (keydown.enter)="viewIssue(issue)"
+                (keydown.space)="viewIssue(issue)"
+              >
+                <td class="issue-title-cell">
+                  <div class="title-content">
+                    <h4>{{ issue.title }}</h4>
+                    <p class="description-preview">{{ issue.description | slice:0:80 }}{{ issue.description.length > 80 ? '...' : '' }}</p>
+                  </div>
+                </td>
+                <td><app-status-chip [status]="issue.status"></app-status-chip></td>
+                <td><app-priority-badge [priority]="issue.priority"></app-priority-badge></td>
+                <td>{{ issue.assignee }}</td>
+                <td>{{ issue.updatedAt | date:'short' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!store.loading() && store.filteredIssues().length === 0) {
+    <div class="empty-state">
+      <p>No issues found matching your criteria.</p>
+      <button (click)="clearFilters()" class="btn btn-primary">Clear Filters</button>
+    </div>
+  }
+</div>

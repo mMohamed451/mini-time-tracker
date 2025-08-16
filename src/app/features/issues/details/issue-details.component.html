@@ -1,0 +1,94 @@
+<div class="issue-details-container">
+  <div class="details-header">
+    <button
+      (click)="goBack()"
+      class="btn btn-secondary back-btn"
+      aria-label="Go back"
+    >
+      ← Back to Issues
+    </button>
+    <div class="header-actions">
+      <button
+        (click)="editIssue()"
+        class="btn btn-secondary"
+        [disabled]="isLoading()"
+      >
+        Edit Issue
+      </button>
+      <button
+        (click)="deleteIssue()"
+        class="btn btn-danger"
+        [disabled]="isLoading()"
+      >
+        Delete Issue
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Display -->
+  @if (deleteError()) {
+    <div class="error-message" aria-live="polite">
+      {{ deleteError() }}
+      <button (click)="clearDeleteError()" class="error-close">×</button>
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading">
+      Loading issue...
+    </div>
+  }
+
+  <!-- Issue Details -->
+  @if (!isLoading() && issue()) {
+    <div class="issue-details">
+      <div class="issue-header">
+        <h1>{{ issue()?.title }}</h1>
+        <div class="issue-meta">
+          <app-status-chip [status]="issue()?.status || 'todo'"></app-status-chip>
+          <app-priority-badge [priority]="issue()?.priority || 'medium'"></app-priority-badge>
+        </div>
+      </div>
+
+      <div class="issue-content">
+        <div class="description-section">
+          <h2>Description</h2>
+          <p>{{ issue()?.description }}</p>
+        </div>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <label>Assignee</label>
+            <span>{{ issue()?.assignee }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Status</label>
+            <span>{{ issue()?.status | titlecase }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Priority</label>
+            <span>{{ issue()?.priority | titlecase }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Created</label>
+            <span>{{ issue()?.createdAt | date:'medium' }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Last Updated</label>
+            <span>{{ issue()?.updatedAt | date:'medium' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Not Found -->
+  @if (!isLoading() && isNotFound()) {
+    <div class="not-found">
+      <h2>Issue Not Found</h2>
+      <p>The issue you're looking for doesn't exist or has been removed.</p>
+      <button (click)="goBack()" class="btn btn-primary">Back to Issues</button>
+    </div>
+  }
+</div>
